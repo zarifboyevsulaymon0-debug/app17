@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+    <meta charset="UTF-8">
+    <title>Pro Content Studio - Navy Edition</title>
+    <style>
+        :root { 
+            /* Moviyning to'q va professional ranglari */
+            --bg: #0a192f;        /* Orqa fon (Navy 7) */
+            --card: #112240;      /* Bloklar foni */
+            --primary: #64ffda;   /* Neon moviy (tugmalar va urg'u uchun) */
+            --text: #ccd6f6;      /* Asosiy matn */
+            --text-dim: #8892b0;  /* Yordamchi matn */
+            --input-bg: #020c1b;  /* Textarea foni */
+        }
+
+        body { 
+            background: var(--bg); 
+            color: var(--text); 
+            font-family: 'Inter', sans-serif; 
+            padding: 30px; 
+            margin: 0;
+        }
+
+        .wrapper { 
+            max-width: 1100px; 
+            margin: 0 auto; 
+            display: grid; 
+            grid-template-columns: 1fr 300px; 
+            gap: 20px; 
+        }
+        
+        .main-editor { 
+            background: var(--card); 
+            padding: 25px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(2, 12, 27, 0.5); 
+            border: 1px solid rgba(100, 255, 218, 0.1);
+        }
+
+        textarea { 
+            width: 100%; 
+            height: 450px; 
+            border: 1px solid #233554; 
+            border-radius: 10px; 
+            padding: 20px; 
+            font-size: 16px; 
+            line-height: 1.6; 
+            outline: none; 
+            transition: 0.3s;
+            resize: none;
+            background: var(--input-bg);
+            color: var(--text);
+            box-sizing: border-box;
+        }
+
+        textarea:focus { 
+            border-color: var(--primary); 
+            box-shadow: 0 0 10px rgba(100, 255, 218, 0.2); 
+        }
+
+        .sidebar { display: flex; flex-direction: column; gap: 15px; }
+
+        .tool-card { 
+            background: var(--card); 
+            padding: 20px; 
+            border-radius: 15px; 
+            box-shadow: 0 10px 30px rgba(2, 12, 27, 0.5); 
+            border: 1px solid rgba(100, 255, 218, 0.1);
+        }
+        
+        h2, h3 { color: var(--primary); margin-top: 0; }
+
+        button { 
+            width: 100%; 
+            padding: 12px; 
+            margin-bottom: 8px; 
+            border: 1px solid var(--primary); 
+            border-radius: 8px; 
+            background: transparent; 
+            color: var(--primary); 
+            font-weight: 600; 
+            cursor: pointer; 
+            transition: 0.2s; 
+        }
+
+        button:hover { 
+            background: rgba(100, 255, 218, 0.1); 
+            transform: translateY(-2px);
+        }
+
+        .btn-main { 
+            background: rgba(100, 255, 218, 0.1); 
+            color: var(--primary); 
+        }
+
+        .stats-box { font-size: 14px; color: var(--text-dim); }
+        .highlight { color: var(--primary); font-weight: bold; }
+
+        ::placeholder { color: #495670; }
+    </style>
+</head>
+<body>
+
+<div class="wrapper">
+    <div class="main-editor">
+        <h2>📝 Content Studio</h2>
+        <textarea id="editor" placeholder="Matnni shu yerga joylashtiring yoki yozing..."></textarea>
+        
+        <div style="margin-top: 20px; display: flex; gap: 10px;">
+            <button class="btn-main" onclick="downloadFile('doc')">Word (.doc) yuklash</button>
+            <button class="btn-main" onclick="downloadFile('txt')">Text (.txt) yuklash</button>
+        </div>
+    </div>
+
+    <div class="sidebar">
+        <div class="tool-card">
+            <h3>Asboblar</h3>
+            <button onclick="cleanText()">Bo'shliqlarni tozalash</button>
+            <button onclick="toUpperCase()">KATTA HARF</button>
+            <button onclick="toLowerCase()">kichik harf</button>
+            <button onclick="copyText()">Nusxa olish</button>
+            <button onclick="clearText()" style="color: #ff4d4d; border-color: #ff4d4d;">Tozalash</button>
+        </div>
+
+        <div class="tool-card stats-box">
+            <h3>Statistika</h3>
+            <p>Belgilar: <span id="charCount" class="highlight">0</span></p>
+            <p>So'zlar: <span id="wordCount" class="highlight">0</span></p>
+            <p>O'qish vaqti: <span id="readTime" class="highlight">0</span> sek</p>
+        </div>
+    </div>
+</div>
+
+<script>
+    const editor = document.getElementById('editor');
+
+    editor.addEventListener('input', () => {
+        const text = editor.value;
+        localStorage.setItem('saved_content', text);
+        updateStats(text);
+    });
+
+    function updateStats(text) {
+        const chars = text.length;
+        const words = text.trim() ? text.trim().split(/\s+/).length : 0;
+        document.getElementById('charCount').innerText = chars;
+        document.getElementById('wordCount').innerText = words;
+        document.getElementById('readTime').innerText = Math.round(words / 3);
+    }
+
+    function cleanText() {
+        editor.value = editor.value.replace(/\s+/g, ' ').trim();
+        updateStats(editor.value);
+    }
+
+    function toUpperCase() { editor.value = editor.value.toUpperCase(); }
+    function toLowerCase() { editor.value = editor.value.toLowerCase(); }
+
+    function copyText() {
+        editor.select();
+        document.execCommand('copy');
+        alert("Nusxalandi!");
+    }
+
+    function clearText() {
+        if(confirm("Hammasini o'chiramizmi?")) {
+            editor.value = '';
+            updateStats('');
+        }
+    }
+
+    function downloadFile(type) {
+        const text = editor.value;
+        const blob = new Blob([text], { type: 'text/plain' });
+        const anchor = document.createElement('a');
+        anchor.download = `hujjat_${Date.now()}.${type}`;
+        anchor.href = window.URL.createObjectURL(blob);
+        anchor.click();
+    }
+
+    window.onload = () => {
+        const saved = localStorage.getItem('saved_content');
+        if(saved) {
+            editor.value = saved;
+            updateStats(saved);
+        }
+    };
+</script>
+
+</body>
+</html>
